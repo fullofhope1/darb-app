@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>درب | لوحة التحكم الإدارية - DARB Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-badge">درب | DARB Admin</div>
+      <h1 id="loginTitle">بوابة الإدارة المركزية</h1>
+      <p id="loginSubtitle">مخصصة للإدارة والموظفين: اعتماد مقدمي الخدمات، الشارة الزرقاء، مراحل التسعير، النزاعات، والمالية.</p>
+      <form id="loginForm">
+        <label id="lblEmail" for="emailInput">البريد الإلكتروني الإداري</label>
+        <input id="emailInput" type="email" value="admin@darb.local" required />
+        <label id="lblPassword" for="passwordInput">كلمة المرور</label>
+        <input id="passwordInput" type="password" value="Admin@12345" required />
+        <div id="loginError" class="error-box hidden"></div>
+        <button type="submit" class="btn-primary" id="btnLogin">دخول بوابة الإدارة</button>
+      </form>
+      <button type="button" class="btn-outline" id="toggleLangLogin">English / العربية</button>
+    </div>
+  </div>
+
+  <div id="dashboardView" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-dot"></span>
+        <div>
+          <strong id="brandName">منصة درب</strong>
+          <small id="brandSub">بوابة الإدارة والرقابة</small>
+        </div>
+      </div>
+
+      <div class="staff-badge" id="staffBadge">جاري التحميل...</div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-tab="overview">نظرة عامة</button>
+        <button class="nav-item" data-tab="onboarding" data-perm="kyc.review">انضمام المزودين (KYC) <span class="nav-badge hidden" id="badge-onboarding"></span></button>
+        <button class="nav-item" data-tab="badges" data-perm="badge.review">الشارة الزرقاء ✓ <span class="nav-badge hidden" id="badge-badges"></span></button>
+        <button class="nav-item" data-tab="categories" data-perm="catalog.manage">الأقسام والمقترحات <span class="nav-badge hidden" id="badge-categories"></span></button>
+        <button class="nav-item" data-tab="services" data-perm="moderation.manage">الخدمات والإعلانات <span class="nav-badge hidden" id="badge-services"></span></button>
+        <button class="nav-item" data-tab="finance" data-perm="finance.manage">المالية ومراحل التسعير <span class="nav-badge hidden" id="badge-finance"></span></button>
+        <button class="nav-item" data-tab="requests">سجل الطلبات</button>
+        <button class="nav-item" data-tab="disputes" data-perm="disputes.resolve">النزاعات والعقوبات <span class="nav-badge hidden" id="badge-disputes"></span></button>
+        <button class="nav-item" data-tab="staff" data-perm="roles.manage">الموظفون والصلاحيات</button>
+        <button class="nav-item" data-tab="security" data-perm="security.view">سجل الأمان والتدقيق</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="toggleLangBtn" class="btn-outline small">EN / AR</button>
+        <button id="logoutBtn" class="btn-danger small">خروج</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">نظرة عامة على المنصة</h2>
+          <small id="phaseBanner" class="phase-pill">المرحلة: LAUNCH_FREE</small>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="btn-outline small">تحديث البيانات</button>
+        </div>
+      </header>
+
+      <div id="toastBox" class="toast hidden"></div>
+
+      <!-- 1. Overview -->
+      <section id="tab-overview" class="tab-panel">
+        <div id="kpiGrid" class="kpi-grid"></div>
+      </section>
+
+      <!-- 2. Onboarding & Users -->
+      <section id="tab-onboarding" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>طابور اعتماد مقدمي الخدمات ووثائق الانضمام</h3>
+            <select id="userFilterSelect" class="compact-select">
+              <option value="pending_kyc">المعلّقة بانتظار المراجعة</option>
+              <option value="providers">كافة مقدمي الخدمات</option>
+              <option value="all">جميع الحسابات</option>
+            </select>
+          </div>
+          <table class="data-table" id="usersTable"></table>
+        </div>
+      </section>
+
+      <!-- 3. Blue Badge Queue -->
+      <section id="tab-badges" class="tab-panel hidden">
+        <div class="card">
+          <h3>طلبات التوثيق المدفوع بالشارة الزرقاء ✓</h3>
+          <p class="muted-note">الشارة الزرقاء منفصلة عن القبول الأساسي وتُمنح للمزود الموثق المستوفي للشروط والرسوم.</p>
+          <table class="data-table" id="blueBadgesTable"></table>
+        </div>
+      </section>
+
+      <!-- 4. Categories, Proposals & Relations -->
+      <section id="tab-categories" class="tab-panel hidden">
+        <div class="card">
+          <h3>مقترحات الأقسام الجديدة من المزودين</h3>
+          <table class="data-table" id="proposalsTable"></table>
+        </div>
+        <div class="card">
+          <h3>إضافة قسم / مجال خدمة جديد</h3>
+          <form id="addCategoryForm" class="inline-form">
+            <input id="catNameAr" placeholder="الاسم بالعربية (مثلاً: صيانة المولدات)" required />
+            <input id="catNameEn" placeholder="Name in English" required />
+            <input id="catDescAr" placeholder="وصف مختصر" />
+            <label class="chk"><input id="catSensitive" type="checkbox" /> فئة حساسة (KYC)</label>
+            <label class="chk"><input id="catRemote" type="checkbox" checked /> يدعم عن بُعد</label>
+            <label class="chk"><input id="catOnsite" type="checkbox" checked /> يدعم الحضور</label>
+            <label class="chk"><input id="catModReq" type="checkbox" /> يتطلب مراجعة خدمة</label>
+            <button type="submit" class="btn-primary">إضافة قسم</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>الأقسام المسجلة وعلاقات التوجيه</h3>
+          <table class="data-table" id="categoriesTable"></table>
+        </div>
+      </section>
+
+      <!-- 5. Services Moderation & Ads -->
+      <section id="tab-services" class="tab-panel hidden">
+        <div class="card">
+          <h3>مراقبة الخدمات المنشورة</h3>
+          <table class="data-table" id="servicesTable"></table>
+        </div>
+        <div class="card">
+          <h3>إنشاء إعلان ترويجي جديد</h3>
+          <form id="addAdForm" class="inline-form">
+            <input id="adTitleAr" placeholder="عنوان الإعلان بالعربية" required />
+            <input id="adTitleEn" placeholder="Ad Title (English)" required />
+            <input id="adSubAr" placeholder="وصف مختصر" />
+            <input id="adCity" placeholder="المدينة (أو الكل)" value="الكل" />
+            <button type="submit" class="btn-gold">نشر الإعلان</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>الإعلانات الممولة</h3>
+          <table class="data-table" id="adsTable"></table>
+        </div>
+      </section>
+
+      <!-- 6. Finance, Monetization Phase & Coupons -->
+      <section id="tab-finance" class="tab-panel hidden">
+        <div class="card">
+          <h3>محرك مراحل النمو والتسعير (Lifecycle Monetization Phase)</h3>
+          <form id="policyForm" class="inline-form">
+            <label>المرحلة النشطة
+              <select id="policyPhase">
+                <option value="LAUNCH_FREE">المرحلة 1: مجاني بالكامل بدون شارة (LAUNCH_FREE)</option>
+                <option value="BADGE_MONETIZATION">المرحلة 2: تفعيل الشارة الزرقاء المدفوعة فقط (BADGE_MONETIZATION)</option>
+                <option value="PROVIDER_SUBSCRIPTION">المرحلة 3: اشتراك المزودين لأخذ العمل (PROVIDER_SUBSCRIPTION)</option>
+              </select>
+            </label>
+            <label>رسوم الشارة الزرقاء (YER)<input id="badgeFeeYer" type="number" /></label>
+            <label>رسوم الشارة (USD)<input id="badgeFeeUsd" type="number" step="0.5" /></label>
+            <label>رسوم الاشتراك الشهري (YER)<input id="subFeeYer" type="number" /></label>
+            <label>رسوم الاشتراك الشهري (USD)<input id="subFeeUsd" type="number" step="0.5" /></label>
+            <label class="chk"><input id="reqServModChk" type="checkbox" /> فرض مراجعة الخدمات الجديدة</label>
+            <button type="submit" class="btn-primary">حفظ سياسة المنصة</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>مراجعة الحوالات والإيصالات المالية (Payments Queue)</h3>
+          <table class="data-table" id="paymentsTable"></table>
+        </div>
+
+        <div class="card">
+          <h3>إضافة كوبون خصم</h3>
+          <form id="addCouponForm" class="inline-form">
+            <input id="cpCode" placeholder="رمز الكوبون (مثلاً: RAMADAN25)" required />
+            <select id="cpType">
+              <option value="percent">نسبة مئوية %</option>
+              <option value="fixed">مبلغ ثابت</option>
+            </select>
+            <input id="cpValue" type="number" placeholder="قيمة الخصم" required />
+            <select id="cpCurrency">
+              <option value="YER">YER</option>
+              <option value="USD">USD</option>
+              <option value="SAR">SAR</option>
+            </select>
+            <select id="cpApplies">
+              <option value="all">الكل</option>
+              <option value="blue_badge">الشارة الزرقاء</option>
+              <option value="subscription">الاشتراكات</option>
+            </select>
+            <input id="cpMaxUses" type="number" value="100" placeholder="أقصى استخدام" />
+            <button type="submit" class="btn-gold">إنشاء كوبون</button>
+          </form>
+          <table class="data-table mt-12" id="couponsTable"></table>
+        </div>
+
+        <div class="card">
+          <h3>إضافة باقة اشتراك</h3>
+          <form id="addPlanForm" class="inline-form">
+            <input id="planCode" placeholder="Code (e.g. vip)" required />
+            <input id="planNameAr" placeholder="الاسم بالعربية" required />
+            <input id="planNameEn" placeholder="English Name" required />
+            <input id="planPriceUsd" type="number" placeholder="السعر $" required />
+            <input id="planPriceYer" type="number" placeholder="السعر YER" required />
+            <input id="planOffers" type="number" placeholder="العروض/شهر" required />
+            <input id="planServices" type="number" placeholder="الخدمات" required />
+            <button type="submit" class="btn-primary">إنشاء باقة</button>
+          </form>
+          <table class="data-table mt-12" id="subscriptionsTable"></table>
+        </div>
+
+        <div class="card">
+          <h3>سجل الإحالات ومكافآت الدعوة</h3>
+          <table class="data-table" id="referralsTable"></table>
+        </div>
+      </section>
+
+      <!-- 7. Requests -->
+      <section id="tab-requests" class="tab-panel hidden">
+        <div class="card">
+          <h3>سجل طلبات الخدمة بالمنصة</h3>
+          <table class="data-table" id="requestsTable"></table>
+        </div>
+      </section>
+
+      <!-- 8. Disputes & Tiered Sanctions -->
+      <section id="tab-disputes" class="tab-panel hidden">
+        <div class="card">
+          <h3>النزاعات والتحكيم الإداري (العقوبات المتدرجة)</h3>
+          <table class="data-table" id="disputesTable"></table>
+        </div>
+        <div class="card">
+          <h3>بلاغات المستخدمين</h3>
+          <table class="data-table" id="reportsTable"></table>
+        </div>
+      </section>
+
+      <!-- 9. RBAC Staff Roles -->
+      <section id="tab-staff" class="tab-panel hidden">
+        <div class="card">
+          <h3>إنشاء دور إداري مخصص (Custom RBAC Role)</h3>
+          <form id="createRoleForm" class="inline-form">
+            <input id="roleCode" placeholder="Code (e.g. auditor_ro)" required />
+            <input id="roleNameAr" placeholder="الاسم بالعربية" required />
+            <input id="roleNameEn" placeholder="English Name" required />
+            <div id="rolePermsCheckboxes" class="perm-grid"></div>
+            <button type="submit" class="btn-primary">إنشاء الدور</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>الأدوار والصلاحيات المسجلة</h3>
+          <table class="data-table" id="rolesTable"></table>
+        </div>
+        <div class="card">
+          <h3>تعيين أدوار الإدارة للموظفين</h3>
+          <table class="data-table" id="staffUsersTable"></table>
+        </div>
+      </section>
+
+      <!-- 10. Security Audit Logs & Backups -->
+      <section id="tab-security" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>النسخ الاحتياطية الآلية لقاعدة البيانات (SQLite Backups)</h3>
+            <button id="createBackupBtn" class="btn-primary">إنشاء نسخة احتياطية الآن</button>
+          </div>
+          <table class="data-table" id="backupsTable"></table>
+        </div>
+        <div class="card">
+          <h3>سجل المراقبة والأحداث الأمنية (Audit Log)</h3>
+          <table class="data-table" id="logsTable"></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reusable Admin Action / Media Preview Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">تفاصيل</h3>
+        <button id="closeModalBtn" class="btn-outline small">إغلاق</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

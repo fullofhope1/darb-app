@@ -1,0 +1,16 @@
+# Security: Never commit secrets, keys, local DBs, or user uploads
+backend/.env
+backend/certs/
+backend/data/
+backend/storage/
+
+# Dependencies & Build Outputs
+node_modules/
+**/node_modules/
+mobile_app/build/
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+*.log
+.DS_Store
+Thumbs.db
