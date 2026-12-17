@@ -40,7 +40,7 @@ jobs:
           flutter test
 
       - name: Build Release Android APK
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Rename APK for easy download
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/DARB_Mobile_App.apk
