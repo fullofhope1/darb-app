@@ -51,6 +51,9 @@ function createApp() {
     });
   });
 
+  // Redirect root URL directly to the Web Admin Portal
+  app.get('/', (_req, res) => res.redirect('/admin'));
+
   // Standalone Web Admin Dashboard (Strictly separated from mobile client/provider app)
   app.use('/admin', express.static(path.resolve(__dirname, '../public/admin')));
 
