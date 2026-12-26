@@ -157,6 +157,23 @@ body.dark-mode .ent-bar-track { background: #1f2937; }
   font-size: 13px;
 }
 
+.ent-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.ent-card th,
+.ent-card td {
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 1px solid #e5e7eb;
+}
+.ent-card th {
+  background: #f8fafc;
+  font-weight: 700;
+  color: #0f3d23;
+}
+
 @media print {
   .sidebar, .ent-toolbar, button { display: none !important; }
   .ent-card { break-inside: avoid; box-shadow: none; }

@@ -28,6 +28,7 @@ function createApp() {
   registerNotificationSubscribers();
 
   const app = express();
+  app.set('trust proxy', 1);
   const { helmetMiddleware, corsMiddleware, apiLimiter, authLimiter } = createSecurityMiddleware();
 
   app.disable('x-powered-by');
