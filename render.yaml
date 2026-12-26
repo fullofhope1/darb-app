@@ -19,4 +19,4 @@ services:
       - key: DATA_ENCRYPTION_KEY
         value: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       - key: CORS_ORIGINS
-        value: https://darb-backend.onrender.com
+        value: https://darb-backend-ge40.onrender.com
