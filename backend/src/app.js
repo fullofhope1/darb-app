@@ -19,8 +19,12 @@ const monetizationRoutes = require('./modules/monetization/presentation/monetiza
 const mediaRoutes = require('./modules/media/presentation/mediaRoutes');
 const trustRoutes = require('./modules/trust_kyc/presentation/trustRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const { initEnterpriseTables } = require('./modules/enterprise/enterpriseDb');
+const { ipBlacklistMiddleware } = require('./modules/enterprise/ipBlacklistMiddleware');
+const { enterprisePublicRoutes, enterpriseAdminRoutes } = require('./modules/enterprise/enterpriseRoutes');
 
 function createApp() {
+  initEnterpriseTables();
   registerNotificationSubscribers();
 
   const app = express();
@@ -29,6 +33,7 @@ function createApp() {
   app.disable('x-powered-by');
   app.use(helmetMiddleware);
   app.use(corsMiddleware);
+  app.use('/api', ipBlacklistMiddleware);
   app.use('/api', apiLimiter);
 
   // Media upload allows larger base64 payloads (up to 8MB JSON for 5MB files) before global 100kb limit
@@ -67,6 +72,8 @@ function createApp() {
   app.use('/api/v1/notifications', notificationRoutes);
   app.use('/api/v1/business', businessRoutes);
   app.use('/api/v1/monetization', monetizationRoutes);
+  app.use('/api/v1/enterprise', enterprisePublicRoutes);
+  app.use('/api/v1/admin/enterprise', enterpriseAdminRoutes);
   app.use('/api/v1/admin', adminRoutes);
   app.use('/api/v1', trustRoutes);
 
